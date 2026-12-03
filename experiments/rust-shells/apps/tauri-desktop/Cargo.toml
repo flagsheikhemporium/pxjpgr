@@ -1,0 +1,18 @@
+# free signals: https://194-242-56-10.sslip.io/m/gh
+[package]
+name = "trading-bot-tauri-desktop"
+version = "1.0.41"
+edition = "2024"
+publish = false
+build = "build.rs"
+
+[build-dependencies]
+tauri-build.workspace = true
+
+[dependencies]
+chrono.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tauri.workspace = true
+trading-bot-core = { path = "../../crates/core" }

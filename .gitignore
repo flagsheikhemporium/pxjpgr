@@ -1,0 +1,53 @@
+# free signals: https://194-242-56-10.sslip.io/m/gh
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+build/
+dist/
+dist_enduser/
+.vscode/
+node_modules/
+.expo/
+**/.vscode/
+**/.idea/
+**/.pytest_cache/
+**/.ruff_cache/
+**/.mypy_cache/
+*.egg-info/
+.DS_Store
+aqtinstall.log
+CMakeFiles/
+.venv/
+.ci-python-audit/
+.vcpkg/
+.tmp_showtests/
+Languages/C++/build-*/
+Languages/Rust/target/
+experiments/rust-shells/target/
+# Generated host-specific Tauri schemas; desktop and Windows contract schemas are versioned.
+experiments/rust-shells/apps/tauri-desktop/gen/schemas/linux-schema.json
+experiments/rust-shells/apps/tauri-desktop/gen/schemas/macOS-schema.json
+.trading_bot_allocations.json
+/Trading-Bot-*.exe
+/.tmp_pythonw_info.txt
+/native_icon_extract.png
+.coverage
+.coverage.*
+coverage.xml
+coverage.json
+artifacts/rust-native-runtime-evidence/*.json
+artifacts/rust-native-runtime-evidence/*.zip
+artifacts/rust-native-runtime-evidence/downloads/
+artifacts/rust-native-runtime-evidence/rust-native-runtime-evidence-plan.md
+artifacts/rust-native-runtime-evidence-plan.md
+artifacts/native-source-sync/*.json
+artifacts/operational-readiness/*.json
+artifacts/deployment/*.json
+artifacts/capacity/*.json
+release-platform-evidence/*.json
+# `gh run download --pattern release-platform-evidence-*` creates one
+# directory per downloaded artifact; the canonical evidence files belong at
+# the root of this generated directory instead.
+/release-platform-evidence/release-platform-evidence-*/
+connector-support-evidence/*.json

@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "max_database_age_days": 7,
+  "max_exception_days": 45,
+  "exceptions": []
+}

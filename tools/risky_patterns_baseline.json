@@ -1,0 +1,10 @@
+{
+  "counts": {
+    "broad_exception": 2964,
+    "silent_pass": 755
+  },
+  "finding_count": 3719,
+  "severity_counts": {
+    "medium": 3719
+  }
+}

@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trading Bot Service Dashboard</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Service Dashboard</p>
+        <h1>Trading Bot Control Surface</h1>
+        <p class="lede">
+          Thin browser client for the new headless API. It reads the same runtime,
+          status, account, portfolio, and log endpoints the desktop bridge is already using.
+        </p>
+      </div>
+      <div class="hero-panel">
+        <div class="panel-head">
+          <span>Connection</span>
+          <span id="connection-state" class="pill">Checking</span>
+        </div>
+        <label class="field">
+          <span>Base URL</span>
+          <input id="base-url" type="text" autocomplete="off" spellcheck="false">
+        </label>
+        <label class="field">
+          <span>Bearer Token</span>
+          <input id="api-token" type="password" autocomplete="off" placeholder="Optional">
+        </label>
+        <div class="actions">
+          <button id="connect-button" type="button">Connect</button>
+          <button id="refresh-button" type="button" class="secondary">Refresh</button>
+        </div>
+        <dl class="stats compact-stats">
+          <div><dt>API Host</dt><dd id="service-api-context">-</dd></div>
+          <div><dt>Owner</dt><dd id="service-api-owner">-</dd></div>
+          <div><dt>Auth</dt><dd id="service-api-auth">-</dd></div>
+          <div><dt>Updates</dt><dd id="service-api-stream">-</dd></div>
+        </dl>
+        <p id="connection-message" class="hint">The dashboard will auto-refresh every 5 seconds after a successful connection.</p>
+      </div>
+    </header>
+
+    <main class="grid">
+      <section class="card">
+        <div class="card-head">
+          <h2>Runtime</h2>
+          <span id="runtime-phase" class="pill muted">Unknown</span>
+        </div>
+        <dl class="stats">
+          <div><dt>Service</dt><dd id="runtime-service">-</dd></div>
+          <div><dt>Platform</dt><dd id="runtime-platform">-</dd></div>
+          <div><dt>Python</dt><dd id="runtime-python">-</dd></div>
+          <div><dt>Desktop</dt><dd id="runtime-desktop">-</dd></div>
+          <div><dt>Lifecycle Mode</dt><dd id="runtime-lifecycle-mode" class="pill muted">Unknown</dd></div>
+          <div><dt>Control Mode</dt><dd id="runtime-control-mode">-</dd></div>
+          <div><dt>Exec Owner</dt><dd id="runtime-exec-owner">-</dd></div>
+          <div><dt>Scope</dt><dd id="runtime-execution-scope">-</dd></div>
+          <div><dt>Trading Execution</dt><dd id="runtime-trading-execution" class="pill muted">-</dd></div>
+        </dl>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Status</h2>
+          <span id="status-mode" class="pill muted">Idle</span>
+        </div>
+        <dl class="stats">
+          <div><dt>Active</dt><dd id="status-active">-</dd></div>
+          <div><dt>Engines</dt><dd id="status-engines">-</dd></div>
+          <div><dt>Mode / Account</dt><dd id="status-account">-</dd></div>
+          <div><dt>Exchange</dt><dd id="status-exchange">-</dd></div>
+          <div><dt>Operational</dt><dd id="status-operational" class="pill muted">-</dd></div>
+        </dl>
+        <p id="status-message" class="hint compact-hint">-</p>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Preflight</h2>
+          <span id="preflight-state" class="pill muted">Unknown</span>
+        </div>
+        <dl class="stats">
+          <div><dt>Start</dt><dd id="preflight-start">-</dd></div>
+          <div><dt>Orders</dt><dd id="preflight-orders">-</dd></div>
+          <div><dt>Mode</dt><dd id="preflight-mode">-</dd></div>
+          <div><dt>Critical</dt><dd id="preflight-critical">-</dd></div>
+          <div><dt>Ages</dt><dd id="preflight-ages">-</dd></div>
+        </dl>
+        <div class="actions">
+          <button id="preflight-recheck-button" type="button" class="secondary">Recheck Preflight</button>
+        </div>
+        <p id="preflight-message" class="hint compact-hint">-</p>
+        <div class="preflight-remediation">
+          <div class="detail-head">
+            <h3>Attention</h3>
+            <span id="preflight-remediation-count" class="pill muted">0</span>
+          </div>
+          <div id="preflight-remediation-empty" class="empty-state compact-empty">No stale preflight inputs reported.</div>
+          <div id="preflight-remediation-list" class="mini-list"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>LLM Boundary</h2>
+          <span id="llm-enabled" class="pill muted">Disabled</span>
+        </div>
+        <dl class="stats">
+          <div><dt>Provider</dt><dd id="llm-provider">-</dd></div>
+          <div><dt>Model</dt><dd id="llm-model">-</dd></div>
+          <div><dt>Mode</dt><dd id="llm-mode">-</dd></div>
+          <div><dt>Reasoning</dt><dd id="llm-reasoning">-</dd></div>
+          <div><dt>Execution</dt><dd id="llm-execution" class="pill muted">Advisory Only</dd></div>
+          <div><dt>Catalog</dt><dd id="llm-catalog">-</dd></div>
+        </dl>
+        <p id="llm-message" class="hint compact-hint">LLM advice cannot submit orders or override deterministic risk logic.</p>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Exchange Connector</h2>
+          <span id="connector-health" class="pill muted">Unknown</span>
+        </div>
+        <dl class="stats">
+          <div><dt>State</dt><dd id="connector-state">-</dd></div>
+          <div><dt>Backend</dt><dd id="connector-backend">-</dd></div>
+          <div><dt>Support</dt><dd id="connector-support">-</dd></div>
+          <div><dt>Rate Limit</dt><dd id="connector-rate-limit">-</dd></div>
+          <div><dt>Network</dt><dd id="connector-network">-</dd></div>
+          <div><dt>Order Circuit</dt><dd id="connector-order-circuit">-</dd></div>
+          <div><dt>Incident Log</dt><dd id="connector-incident-log">-</dd></div>
+          <div><dt>Last Incident</dt><dd id="connector-last-incident">-</dd></div>
+          <div><dt>Updated</dt><dd id="connector-updated">-</dd></div>
+          <div><dt>Last Error</dt><dd id="connector-last-error">-</dd></div>
+        </dl>
+        <div class="actions">
+          <button id="reset-connector-circuit-button" type="button" class="secondary">Reset Order Circuit</button>
+        </div>
+        <p id="connector-message" class="hint compact-hint">No connector health snapshot received yet.</p>
+        <div class="connector-incidents">
+          <div class="detail-head">
+            <h3>Recent Incidents</h3>
+            <span class="pill muted" id="connector-incidents-count">0</span>
+          </div>
+          <div id="connector-incidents-empty" class="empty-state compact-empty">No persisted incidents found.</div>
+          <div id="connector-incidents-list" class="mini-list"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Execution</h2>
+          <span id="execution-state" class="pill muted">Idle</span>
+        </div>
+        <dl class="stats">
+          <div><dt>Executor</dt><dd id="execution-kind">-</dd></div>
+          <div><dt>Workload</dt><dd id="execution-workload">-</dd></div>
+          <div><dt>Session ID</dt><dd id="execution-session">-</dd></div>
+          <div><dt>Jobs</dt><dd id="execution-jobs">-</dd></div>
+          <div><dt>Progress</dt><dd id="execution-progress">-</dd></div>
+          <div><dt>Heartbeat</dt><dd id="execution-heartbeat">-</dd></div>
+          <div><dt>Started</dt><dd id="execution-started">-</dd></div>
+        </dl>
+        <p id="execution-message" class="hint compact-hint">-</p>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Backtest</h2>
+          <span id="backtest-state" class="pill muted">Idle</span>
+        </div>
+        <dl class="stats">
+          <div><dt>Session ID</dt><dd id="backtest-session">-</dd></div>
+          <div><dt>Runs / Errors</dt><dd id="backtest-counts">-</dd></div>
+          <div><dt>Scope</dt><dd id="backtest-scope">-</dd></div>
+          <div><dt>Top Run</dt><dd id="backtest-top-run">-</dd></div>
+          <div><dt>Started</dt><dd id="backtest-started">-</dd></div>
+          <div><dt>Updated</dt><dd id="backtest-updated">-</dd></div>
+        </dl>
+        <p id="backtest-message" class="hint compact-hint">No backtest submitted yet.</p>
+        <div class="field-grid">
+          <label class="field">
+            <span>Symbols</span>
+            <input id="backtest-symbols" type="text" autocomplete="off" spellcheck="false" placeholder="BTCUSDT, ETHUSDT">
+          </label>
+          <label class="field">
+            <span>Intervals</span>
+            <input id="backtest-intervals" type="text" autocomplete="off" spellcheck="false" placeholder="1h, 4h">
+          </label>
+          <label class="field">
+            <span>Capital</span>
+            <input id="backtest-capital" type="number" min="0" step="0.01" placeholder="Uses service default if empty">
+          </label>
+          <label class="field">
+            <span>Logic</span>
+            <select id="backtest-logic">
+              <option value="">Service Default</option>
+              <option value="AND">AND</option>
+              <option value="OR">OR</option>
+              <option value="SEPARATE">SEPARATE</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Symbol Source</span>
+            <select id="backtest-source">
+              <option value="">Service Default</option>
+              <option value="Futures">Futures</option>
+              <option value="Spot">Spot</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Start</span>
+            <input id="backtest-start" type="datetime-local">
+          </label>
+          <label class="field">
+            <span>End</span>
+            <input id="backtest-end" type="datetime-local">
+          </label>
+        </div>
+        <div class="actions">
+          <button id="run-backtest-button" type="button">Run Backtest</button>
+          <button id="stop-backtest-button" type="button" class="secondary">Stop Backtest</button>
+        </div>
+        <p id="backtest-control-message" class="hint compact-hint">
+          This uses the service-owned backtest runner and the current service backtest indicator config unless you override fields here.
+        </p>
+        <div class="detail-panels">
+          <section class="detail-section">
+            <div class="detail-head">
+              <h3>Top Runs</h3>
+              <span class="pill muted" id="backtest-top-runs-count">0</span>
+            </div>
+            <div id="backtest-top-runs-empty" class="empty-state compact-empty">No completed runs yet.</div>
+            <div id="backtest-top-runs-list" class="mini-list"></div>
+          </section>
+          <section class="detail-section">
+            <div class="detail-head">
+              <h3>Errors</h3>
+              <span class="pill muted" id="backtest-errors-count">0</span>
+            </div>
+            <div id="backtest-errors-empty" class="empty-state compact-empty">No backtest errors recorded.</div>
+            <div id="backtest-errors-list" class="mini-list"></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Control Plane</h2>
+          <span id="control-phase" class="pill muted">Idle</span>
+        </div>
+        <div class="field-grid compact-grid">
+          <label class="field">
+            <span>Requested Jobs</span>
+            <input id="control-jobs" type="number" min="0" step="1" value="1">
+          </label>
+          <label class="field">
+            <span>Runtime Engines</span>
+            <input id="runtime-engine-count" type="number" min="0" step="1" value="1">
+          </label>
+        </div>
+        <label class="check-row">
+          <input id="control-close-positions" type="checkbox">
+          <span>Close positions when stop is requested</span>
+        </label>
+        <dl class="stats compact-stats control-plane-summary">
+          <div><dt>Lifecycle Mode</dt><dd id="control-lifecycle-mode" class="pill muted">Unknown</dd></div>
+          <div><dt>Scope</dt><dd id="control-execution-scope">-</dd></div>
+          <div><dt>Trading Execution</dt><dd id="control-trading-execution" class="pill muted">-</dd></div>
+        </dl>
+        <div class="actions">
+          <button id="request-start-button" type="button">Request Lifecycle Start</button>
+          <span id="start-gate-state" class="pill muted">Preflight Unknown</span>
+          <button id="mark-running-button" type="button" class="secondary">Mark Running</button>
+        </div>
+        <div id="runtime-sync-actions" class="actions">
+          <button id="request-stop-button" type="button" class="secondary">Request Lifecycle Stop</button>
+          <button id="mark-idle-button" type="button" class="secondary">Mark Idle</button>
+        </div>
+        <p id="control-mode-hint" class="hint compact-hint">
+          Lifecycle start and stop record heartbeat intent in standalone mode. Running and idle mirror runtime state explicitly until a real executor is attached.
+        </p>
+        <p id="control-message" class="hint compact-hint">
+          No control action yet.
+        </p>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Config Patch</h2>
+          <span id="config-credentials" class="pill muted">No Keys</span>
+        </div>
+        <div class="field-grid">
+          <label class="field">
+            <span>Mode</span>
+            <select id="config-mode">
+              <option value="Live">Live</option>
+              <option value="Demo/Testnet">Demo/Testnet</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Account Type</span>
+            <select id="config-account-type">
+              <option value="Futures">Futures</option>
+              <option value="Spot">Spot</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Margin Mode</span>
+            <select id="config-margin-mode">
+              <option value="Isolated">Isolated</option>
+              <option value="Cross">Cross</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Position Mode</span>
+            <select id="config-position-mode">
+              <option value="Hedge">Hedge</option>
+              <option value="One-way">One-way</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Side</span>
+            <select id="config-side">
+              <option value="BOTH">BOTH</option>
+              <option value="BUY">BUY</option>
+              <option value="SELL">SELL</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Selected Exchange</span>
+            <input id="config-selected-exchange" type="text" autocomplete="off" spellcheck="false">
+          </label>
+          <label class="field">
+            <span>Connector Backend</span>
+            <input id="config-connector-backend" type="text" autocomplete="off" spellcheck="false">
+          </label>
+          <label class="field">
+            <span>Code Language</span>
+            <input id="config-code-language" type="text" autocomplete="off" spellcheck="false">
+          </label>
+          <label class="field">
+            <span>Theme</span>
+            <input id="config-theme" type="text" autocomplete="off" spellcheck="false" placeholder="Optional">
+          </label>
+          <label class="field">
+            <span>Design</span>
+            <input id="config-design" type="text" autocomplete="off" spellcheck="false" placeholder="Classic or Workstation">
+          </label>
+          <label class="field">
+            <span>Leverage</span>
+            <input id="config-leverage" type="number" min="0" step="1">
+          </label>
+          <label class="field">
+            <span>Position %</span>
+            <input id="config-position-pct" type="number" min="0" step="0.01">
+          </label>
+          <label class="field">
+            <span>Order Audit Max Bytes</span>
+            <input id="config-order-audit-max-bytes" type="number" min="1" step="1">
+          </label>
+          <label class="field">
+            <span>Order Audit Backups</span>
+            <input id="config-order-audit-backup-count" type="number" min="0" max="100" step="1">
+          </label>
+          <label class="field">
+            <span>Incident Log Max Bytes</span>
+            <input id="config-incident-log-max-bytes" type="number" min="1" step="1">
+          </label>
+          <label class="field">
+            <span>Incident Log Backups</span>
+            <input id="config-incident-log-backup-count" type="number" min="0" max="100" step="1">
+          </label>
+          <label class="field">
+            <span>Connector Stale Seconds</span>
+            <input id="config-connector-stale-seconds" type="number" min="1" max="86400" step="1">
+          </label>
+          <label class="field">
+            <span>Heartbeat Stale Seconds</span>
+            <input id="config-execution-heartbeat-stale-seconds" type="number" min="1" max="86400" step="1">
+          </label>
+          <label class="field">
+            <span>Account Stale Seconds</span>
+            <input id="config-account-stale-seconds" type="number" min="1" max="86400" step="1">
+          </label>
+          <label class="field">
+            <span>Portfolio Stale Seconds</span>
+            <input id="config-portfolio-stale-seconds" type="number" min="1" max="86400" step="1">
+          </label>
+          <label class="check-row field-span">
+            <input id="config-live-start-gate-enabled" type="checkbox">
+            <span>Live start safety gate</span>
+          </label>
+          <label class="check-row field-span">
+            <input id="config-live-order-gate-enabled" type="checkbox">
+            <span>Live order safety gate</span>
+          </label>
+          <label class="check-row field-span">
+            <input id="config-live-auto-bump-enabled" type="checkbox">
+            <span>Allow live auto-bump to exchange minimum order</span>
+          </label>
+          <label class="field field-span">
+            <span>Symbols</span>
+            <textarea id="config-symbols" rows="3" spellcheck="false" placeholder="BTCUSDT, ETHUSDT"></textarea>
+          </label>
+          <label class="field field-span">
+            <span>Intervals</span>
+            <textarea id="config-intervals" rows="3" spellcheck="false" placeholder="1m, 5m, 1h"></textarea>
+          </label>
+        </div>
+        <div class="field-grid compact-grid config-persistence-grid">
+          <label class="field">
+            <span>Persistence</span>
+            <output id="config-persistence-state">Runtime Only</output>
+          </label>
+          <label class="field">
+            <span>Config File</span>
+            <output id="config-persistence-path">-</output>
+          </label>
+        </div>
+        <div class="actions">
+          <button id="reload-config-button" type="button" class="secondary">Reload Config</button>
+          <button id="load-config-file-button" type="button" class="secondary">Load File</button>
+          <button id="save-config-file-button" type="button" class="secondary">Save File</button>
+          <button id="save-config-button" type="button">Patch Runtime</button>
+        </div>
+        <p id="config-message" class="hint compact-hint">
+          Runtime patches stay in memory until Save File persists the full service config.
+        </p>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Account</h2>
+          <span id="account-source" class="pill muted">-</span>
+        </div>
+        <dl class="stats">
+          <div><dt>Total Balance</dt><dd id="account-total">-</dd></div>
+          <div><dt>Available</dt><dd id="account-available">-</dd></div>
+          <div><dt>Updated</dt><dd id="account-updated">-</dd></div>
+        </dl>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Portfolio</h2>
+          <span id="portfolio-source" class="pill muted">-</span>
+        </div>
+        <dl class="stats">
+          <div><dt>Open Positions</dt><dd id="portfolio-open">-</dd></div>
+          <div><dt>Closed Trades</dt><dd id="portfolio-closed">-</dd></div>
+          <div><dt>Active PnL</dt><dd id="portfolio-active-pnl">-</dd></div>
+          <div><dt>Closed PnL</dt><dd id="portfolio-closed-pnl">-</dd></div>
+        </dl>
+      </section>
+
+      <section class="card card-wide">
+        <div class="card-head">
+          <h2>Runtime Notes</h2>
+          <span class="pill muted">Descriptor</span>
+        </div>
+        <ul id="runtime-notes" class="note-list"></ul>
+      </section>
+
+      <section class="card card-wide">
+        <div class="card-head">
+          <h2>Recent Logs</h2>
+          <span id="logs-count" class="pill muted">0</span>
+        </div>
+        <div id="logs-empty" class="empty-state">No logs returned yet.</div>
+        <div id="logs-list" class="log-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
